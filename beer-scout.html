@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beer Scout</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --mah:#2C1A0E;
+  --mah-mid:#3D2415;
+  --mah-light:#5C3A20;
+  --amb:#D4890A;
+  --amb-light:#E8A020;
+  --amb-pale:#F0C060;
+  --cream:#F5E6C8;
+  --cream-dk:#E8D4A8;
+  --cream-dkr:#C4A878;
+  --text:#2C1A0E;
+  --muted:#8B6B4A;
+  --green:#4A7A2A;
+  --red-dk:#7A2A2A;
+}
+
+body{font-family:Georgia,'Times New Roman',serif;background:var(--cream);color:var(--text);min-height:100vh}
+
+/* SETUP */
+#setup{max-width:480px;margin:60px auto;padding:0 20px;display:none}
+.setup-hero{text-align:center;margin-bottom:32px}
+.setup-hero .icon{font-size:64px;display:block;margin-bottom:12px}
+.setup-hero h1{font-size:30px;color:var(--mah);letter-spacing:2px;text-transform:uppercase}
+.setup-hero p{color:var(--muted);margin-top:6px;font-size:14px}
+
+/* HEADER */
+header{background:var(--mah);border-bottom:3px solid var(--amb)}
+.header-inner{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;flex-wrap:wrap;gap:10px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo .icon{font-size:26px}
+.logo h1{color:var(--amb-pale);font-size:22px;letter-spacing:2px;text-transform:uppercase}
+.logo p{color:var(--cream-dkr);font-size:10px;letter-spacing:1px;text-transform:uppercase;margin-top:1px}
+
+/* PROFILE SWITCHER */
+.profile-area{display:flex;align-items:center;gap:8px}
+.profile-label{color:var(--cream-dkr);font-size:11px;text-transform:uppercase;letter-spacing:1px}
+.profile-dropdown{position:relative}
+.profile-btn{background:var(--mah-mid);color:var(--cream);border:1px solid var(--amb);padding:6px 12px;border-radius:4px;cursor:pointer;font-size:13px;font-family:Georgia,serif;display:flex;align-items:center;gap:6px;transition:background .2s}
+.profile-btn:hover{background:var(--mah-light)}
+.profile-menu{display:none;position:absolute;right:0;top:calc(100% + 4px);background:var(--mah-mid);border:1px solid var(--amb);border-radius:4px;min-width:200px;z-index:200;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+.profile-menu.open{display:block}
+.p-item{padding:10px 14px;color:var(--cream);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:space-between;transition:background .15s}
+.p-item:hover{background:var(--mah-light)}
+.p-item.active{color:var(--amb-pale)}
+.p-item.new-p{color:var(--amb);font-style:italic}
+.p-divider{border-top:1px solid var(--mah-light)}
+.del-p{font-size:11px;color:#e88;opacity:.7;padding:2px 4px}
+.del-p:hover{opacity:1}
+
+/* NAV */
+nav{background:var(--mah-mid);display:flex}
+.tab{flex:1;padding:13px 10px;text-align:center;color:var(--cream-dkr);cursor:pointer;font-size:12px;text-transform:uppercase;letter-spacing:1.5px;border-bottom:3px solid transparent;margin-bottom:-3px;transition:all .2s}
+.tab:hover{color:var(--cream);background:rgba(255,255,255,.04)}
+.tab.active{color:var(--amb-pale);border-bottom-color:var(--amb)}
+
+/* MAIN */
+main{max-width:760px;margin:0 auto;padding:28px 16px}
+.section{display:none}
+.section.active{display:block}
+
+/* CARD */
+.card{background:#fff;border-radius:8px;padding:22px;margin-bottom:18px;box-shadow:0 2px 8px rgba(44,26,14,.1);border:1px solid var(--cream-dk)}
+.card h2{color:var(--mah);font-size:19px;margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid var(--cream-dk)}
+.card h3{color:var(--mah);font-size:15px;margin-bottom:10px}
+.card-sub{font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.5}
+
+/* FORMS */
+.fg{margin-bottom:14px}
+label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:5px}
+input[type=text],input[type=password],textarea,select{width:100%;padding:9px 13px;border:1px solid var(--cream-dkr);border-radius:4px;background:var(--cream);color:var(--text);font-size:14px;font-family:Georgia,serif;transition:border-color .2s}
+input:focus,textarea:focus{outline:none;border-color:var(--amb)}
+textarea{resize:vertical;min-height:70px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* RATING SLIDER */
+.rating-row{display:flex;align-items:center;gap:12px;margin-top:4px}
+.rating-row input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:6px;border-radius:3px;background:var(--cream-dkr);outline:none;cursor:pointer}
+.rating-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;background:var(--amb);cursor:pointer;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.rating-row input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--amb);cursor:pointer;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.rating-num{font-size:22px;font-weight:bold;color:var(--mah);min-width:36px;text-align:right}
+
+/* BUTTONS */
+.btn{padding:9px 22px;border:none;border-radius:4px;cursor:pointer;font-size:13px;font-family:Georgia,serif;text-transform:uppercase;letter-spacing:1px;transition:all .2s}
+.btn-p{background:var(--amb);color:var(--mah);font-weight:bold}
+.btn-p:hover{background:var(--amb-light)}
+.btn-p:disabled{opacity:.5;cursor:not-allowed}
+.btn-s{background:var(--mah);color:var(--cream)}
+.btn-s:hover{background:var(--mah-light)}
+.btn-sm{padding:5px 12px;font-size:11px}
+.btn-full{width:100%}
+.btn-link{background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;padding:0;text-decoration:underline;font-family:Georgia,serif}
+.btn-link:hover{color:var(--text)}
+
+/* IMAGE UPLOAD */
+.upload-area{border:2px dashed var(--cream-dkr);border-radius:8px;padding:36px 20px;text-align:center;cursor:pointer;transition:all .2s;position:relative}
+.upload-area:hover{border-color:var(--amb);background:rgba(212,137,10,.04)}
+.upload-area.has-img{padding:0;border-style:solid;border-color:var(--amb)}
+.upload-area img{max-width:100%;max-height:280px;display:block;margin:0 auto;border-radius:6px}
+.upload-hint .big{display:block;font-size:15px;color:var(--text);margin-bottom:3px;font-weight:bold}
+.upload-hint{color:var(--muted);font-size:13px}
+.change-img{position:absolute;bottom:8px;right:8px;background:var(--mah);color:var(--cream);border:none;padding:4px 10px;border-radius:4px;cursor:pointer;font-size:11px;font-family:Georgia,serif}
+
+/* RESULTS */
+.result-box{background:var(--cream);border:1px solid var(--cream-dk);border-radius:6px;padding:15px;margin-top:14px}
+.result-box.ok{background:#f0f7ea;border-color:#a3c78c}
+.result-box.loading{text-align:center;padding:28px}
+.spin{display:inline-block;width:22px;height:22px;border:3px solid var(--cream-dk);border-top-color:var(--amb);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.load-msg{margin-top:10px;color:var(--muted);font-size:13px}
+
+/* RECOMMENDATION */
+.rec-card{background:linear-gradient(135deg,var(--mah) 0%,var(--mah-light) 100%);color:var(--cream);padding:20px;border-radius:8px;margin-bottom:14px;border:2px solid var(--amb)}
+.rec-badge{display:inline-block;background:var(--amb);color:var(--mah);padding:3px 10px;border-radius:10px;font-size:10px;text-transform:uppercase;letter-spacing:1px;font-weight:bold;margin-bottom:10px}
+.rec-name{font-size:21px;color:var(--amb-pale);font-weight:bold}
+.rec-brewery{font-size:12px;opacity:.75;margin-top:2px}
+.rec-why{font-size:14px;line-height:1.65;margin-top:10px}
+
+/* OTHER BEERS */
+.others h4{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:10px}
+.other-item{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--cream-dk);font-size:14px}
+.other-item:last-child{border:none}
+.fit{font-size:11px;padding:2px 7px;border-radius:8px;white-space:nowrap;margin-top:2px}
+.fit.high{background:#d4e8c8;color:var(--green)}
+.fit.medium{background:#e8dfc8;color:#7A5A10}
+.fit.low{background:#e8d0c8;color:var(--red-dk)}
+
+/* HISTORY */
+.b-list{list-style:none}
+.b-item{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-bottom:1px solid var(--cream-dk)}
+.b-item:last-child{border:none}
+.b-stars{color:var(--amb);font-size:13px;white-space:nowrap;padding-top:2px}
+.b-info{flex:1;min-width:0}
+.b-name{font-weight:bold;font-size:14px;color:var(--mah)}
+.b-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.b-note{font-size:12px;color:var(--text);margin-top:3px;font-style:italic}
+.b-ctx{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}
+.del-b{background:none;border:none;cursor:pointer;color:var(--muted);font-size:14px;padding:2px 4px;opacity:.6}
+.del-b:hover{opacity:1;color:var(--red-dk)}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.stat{background:var(--mah);color:var(--cream);padding:14px 10px;border-radius:6px;text-align:center}
+.stat-n{font-size:28px;color:var(--amb-pale);font-weight:bold;line-height:1}
+.stat-l{font-size:10px;text-transform:uppercase;letter-spacing:1px;margin-top:4px;opacity:.8}
+
+/* TASTE SUMMARY */
+.taste{background:var(--mah);color:var(--cream);padding:18px;border-radius:8px;margin-bottom:16px;line-height:1.7}
+.taste h3{color:var(--amb-pale);font-size:12px;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.taste p{font-size:14px}
+
+/* EMPTY */
+.empty{text-align:center;padding:36px 20px;color:var(--muted)}
+.empty .icon{font-size:44px;margin-bottom:10px}
+.empty p{font-size:14px}
+
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:300;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:8px;padding:22px;width:340px;max-width:92vw}
+.modal h3{color:var(--mah);margin-bottom:14px}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+
+/* SETTINGS */
+.settings-link{font-size:11px;color:var(--cream-dkr);cursor:pointer;text-decoration:underline;opacity:.6;padding:0 20px 8px}
+.settings-link:hover{opacity:1}
+
+/* API NOTE */
+.api-note{font-size:11px;color:var(--muted);margin-top:5px;font-style:italic;line-height:1.4}
+
+@media(max-width:540px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .row2{grid-template-columns:1fr}
+  .header-inner{gap:8px}
+  .logo h1{font-size:18px}
+}
+</style>
+</head>
+<body>
+
+<!-- SETUP SCREEN -->
+<div id="setup">
+  <div class="setup-hero">
+    <span class="icon">🍺</span>
+    <h1>Beer Scout</h1>
+    <p>Your personal beer guide for restaurants, bars &amp; breweries</p>
+  </div>
+  <div class="card">
+    <h2>Get Started</h2>
+    <p class="card-sub">Beer Scout uses Claude AI to read menus and learn your taste. Each profile keeps its own API key — yours stays yours.</p>
+    <div class="fg">
+      <label>Your API Key</label>
+      <input type="password" id="s-key" placeholder="sk-ant-..." />
+      <p class="api-note">Stored only in your browser. Sent directly to Anthropic's API — never anywhere else.</p>
+    </div>
+    <div class="fg">
+      <label>Your Name (First Profile)</label>
+      <input type="text" id="s-name" placeholder="e.g. Sarah" onkeydown="if(event.key==='Enter')setupApp()" />
+    </div>
+    <button class="btn btn-p btn-full" onclick="setupApp()">Start Scouting</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" style="display:none">
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <span class="icon">🍺</span>
+        <div>
+          <h1>Beer Scout</h1>
+          <p>Your personal beer guide</p>
+        </div>
+      </div>
+      <div class="profile-area">
+        <span class="profile-label">Profile:</span>
+        <div class="profile-dropdown" id="pd">
+          <button class="profile-btn" onclick="toggleMenu()">
+            <span id="p-name-display">—</span>
+            <span style="font-size:10px">▾</span>
+          </button>
+          <div class="profile-menu" id="p-menu"></div>
+        </div>
+      </div>
+    </div>
+    <nav>
+      <div class="tab active" data-tab="rate" onclick="switchTab('rate')">Rate a Beer</div>
+      <div class="tab" data-tab="find" onclick="switchTab('find')">Find a Beer</div>
+      <div class="tab" data-tab="profile" onclick="switchTab('profile')">My Taste Profile</div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- RATE -->
+    <div class="section active" id="sec-rate">
+      <div class="card">
+        <h2>Rate a Beer</h2>
+        <p class="card-sub">Log a beer you've tried. Beer Scout will look it up and save it to your taste profile.</p>
+        <div class="fg">
+          <label>Beer Name *</label>
+          <input type="text" id="r-name" placeholder="e.g. Heineken, Allagash White..." />
+        </div>
+        <div class="row2">
+          <div class="fg">
+            <label>Brewery</label>
+            <input type="text" id="r-brewery" placeholder="e.g. Sierra Nevada" />
+          </div>
+          <div class="fg">
+            <label>Style</label>
+            <input type="text" id="r-style" placeholder="e.g. IPA, Lager, Stout..." />
+          </div>
+        </div>
+        <div class="fg">
+          <label>Your Rating *</label>
+          <div class="rating-row">
+            <input type="range" id="r-rating" min="1" max="5" step="0.1" value="3" oninput="document.getElementById('r-rating-num').textContent=parseFloat(this.value).toFixed(1)" />
+            <span class="rating-num" id="r-rating-num">3.0</span>
+          </div>
+        </div>
+        <div class="fg">
+          <label>Notes (optional)</label>
+          <textarea id="r-notes" placeholder="What did you think? Any flavors you loved or hated?"></textarea>
+        </div>
+        <button class="btn btn-p" id="r-btn" onclick="submitRating()">Look Up &amp; Save Rating</button>
+      </div>
+      <div id="r-result"></div>
+      <div class="card">
+        <h2>Your Beer History</h2>
+        <div id="r-history"></div>
+      </div>
+    </div>
+
+    <!-- FIND -->
+    <div class="section" id="sec-find">
+      <div class="card">
+        <h2>Find a Beer</h2>
+        <p class="card-sub">Upload a photo of a menu, tap list, beer board, or grocery aisle. Beer Scout reads it and tells you what to order — in plain English.</p>
+        <div class="fg">
+          <label>Photo</label>
+          <div class="upload-area" id="u-area" onclick="document.getElementById('u-input').click()">
+            <input type="file" id="u-input" accept="image/*" capture="environment" style="display:none" onchange="handleImg(event)">
+            <div class="upload-hint" id="u-hint">
+              <span class="big">Tap to take a photo or upload one</span>
+              Menu, tap list, beer aisle — anything with beers on it
+            </div>
+            <img id="u-preview" style="display:none" />
+            <button class="change-img" id="u-change" style="display:none" onclick="e=>{e.stopPropagation();document.getElementById('u-input').click()}">Change Photo</button>
+          </div>
+        </div>
+        <div class="fg">
+          <label>Mood or Preference (optional)</label>
+          <input type="text" id="f-mood" placeholder='e.g. "Something light tonight" or "I want something adventurous"' />
+        </div>
+        <button class="btn btn-p" id="f-btn" onclick="findBeer()" disabled>Scout for Me</button>
+      </div>
+      <div id="f-result"></div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="section" id="sec-profile">
+      <div id="prof-stats"></div>
+      <div id="prof-summary"></div>
+      <div class="card">
+        <h2>Rating History</h2>
+        <div id="prof-history"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- NEW PROFILE MODAL -->
+<div class="overlay" id="np-modal">
+  <div class="modal">
+    <h3>Create New Profile</h3>
+    <div class="fg">
+      <label>Name</label>
+      <input type="text" id="np-input" placeholder="e.g. Mike, Sarah..." />
+    </div>
+    <div class="fg">
+      <label>Anthropic API Key</label>
+      <input type="password" id="np-key" placeholder="sk-ant-..." />
+      <p class="api-note">Each profile uses its own key. Stored only in your browser.</p>
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-s btn-sm" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-p btn-sm" onclick="createProfile()">Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="overlay" id="settings-modal">
+  <div class="modal">
+    <h3>Settings — <span id="set-profile-name" style="color:var(--amb)"></span></h3>
+    <div class="fg">
+      <label>Anthropic API Key</label>
+      <input type="password" id="set-profile-key" placeholder="sk-ant-..." />
+      <p class="api-note">This key belongs only to this profile. Stored only in your browser.</p>
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-s btn-sm" onclick="document.getElementById('settings-modal').classList.remove('open')">Cancel</button>
+      <button class="btn btn-p btn-sm" onclick="saveSettings()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────────
+const S = {
+  currentProfile: null,
+  profiles: {},
+  image: null   // base64 data URL
+};
+
+// ── PERSISTENCE ───────────────────────────────────────────────────
+function save() {
+  localStorage.setItem('beerscout_v2', JSON.stringify({
+    profiles: S.profiles,
+    currentProfile: S.currentProfile
+  }));
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem('beerscout_v2');
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    S.profiles = d.profiles || {};
+    S.currentProfile = d.currentProfile || null;
+    // migrate: if old data stored a global apiKey, move it to the first profile that lacks one
+    if (d.apiKey) {
+      Object.values(S.profiles).forEach(p => { if (!p.apiKey) p.apiKey = d.apiKey; });
+    }
+  } catch(e) {}
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+function init() {
+  load();
+  const hasProfiles = Object.keys(S.profiles).length > 0;
+  const firstHasKey = hasProfiles && Object.values(S.profiles)[0].apiKey;
+  if (!hasProfiles || !firstHasKey) {
+    document.getElementById('setup').style.display = 'block';
+  } else {
+    showApp();
+  }
+}
+
+function setupApp() {
+  const key = document.getElementById('s-key').value.trim();
+  const name = document.getElementById('s-name').value.trim();
+  if (!key) return alert('Please enter your API key.');
+  if (!name) return alert('Please enter your name.');
+  const id = uid();
+  S.profiles[id] = { id, name, apiKey: key, beers: [] };
+  S.currentProfile = id;
+  save();
+  document.getElementById('setup').style.display = 'none';
+  showApp();
+}
+
+function showApp() {
+  document.getElementById('app').style.display = 'block';
+  renderMenu();
+  updateProfileDisplay();
+  renderRateHistory();
+}
+
+// ── PROFILES ──────────────────────────────────────────────────────
+function toggleMenu() {
+  document.getElementById('p-menu').classList.toggle('open');
+}
+
+document.addEventListener('click', e => {
+  if (!document.getElementById('pd').contains(e.target))
+    document.getElementById('p-menu').classList.remove('open');
+});
+
+function renderMenu() {
+  const ps = Object.values(S.profiles);
+  let h = ps.map(p => `
+    <div class="p-item ${p.id===S.currentProfile?'active':''}" onclick="switchProfile('${p.id}')">
+      <span>${p.id===S.currentProfile?'✓ ':''}${esc(p.name)}</span>
+      ${ps.length>1?`<span class="del-p" onclick="delProfile(event,'${p.id}')">✕</span>`:''}
+    </div>`).join('');
+  h += `<div class="p-divider"></div>
+    <div class="p-item new-p" onclick="openNewProfile()">+ New Profile</div>
+    <div class="p-divider"></div>
+    <div class="p-item" onclick="openSettings()" style="color:var(--muted);font-size:12px">⚙ Settings</div>`;
+  document.getElementById('p-menu').innerHTML = h;
+}
+
+function updateProfileDisplay() {
+  const p = cur();
+  if (p) document.getElementById('p-name-display').textContent = p.name;
+}
+
+function switchProfile(id) {
+  S.currentProfile = id;
+  save();
+  document.getElementById('p-menu').classList.remove('open');
+  updateProfileDisplay();
+  renderMenu();
+  renderRateHistory();
+  if (document.getElementById('sec-profile').classList.contains('active')) renderTasteProfile();
+}
+
+function openNewProfile() {
+  document.getElementById('p-menu').classList.remove('open');
+  document.getElementById('np-input').value = '';
+  document.getElementById('np-modal').classList.add('open');
+  setTimeout(() => document.getElementById('np-input').focus(), 80);
+}
+
+function closeModal() {
+  document.getElementById('np-modal').classList.remove('open');
+}
+
+function createProfile() {
+  const name = document.getElementById('np-input').value.trim();
+  const apiKey = document.getElementById('np-key').value.trim();
+  if (!name) return alert('Please enter a name.');
+  if (!apiKey) return alert('Please enter an API key for this profile.');
+  const id = uid();
+  S.profiles[id] = { id, name, apiKey, beers: [] };
+  S.currentProfile = id;
+  save();
+  closeModal();
+  renderMenu();
+  updateProfileDisplay();
+  renderRateHistory();
+}
+
+function delProfile(e, id) {
+  e.stopPropagation();
+  const p = S.profiles[id];
+  if (!confirm(`Delete ${p.name}'s profile and all ratings? This cannot be undone.`)) return;
+  delete S.profiles[id];
+  if (S.currentProfile === id) S.currentProfile = Object.keys(S.profiles)[0] || null;
+  save();
+  document.getElementById('p-menu').classList.remove('open');
+  renderMenu();
+  updateProfileDisplay();
+  renderRateHistory();
+}
+
+function openSettings() {
+  document.getElementById('p-menu').classList.remove('open');
+  const p = cur();
+  document.getElementById('set-profile-name').textContent = p?.name || '';
+  document.getElementById('set-profile-key').value = p?.apiKey || '';
+  document.getElementById('settings-modal').classList.add('open');
+}
+
+function saveSettings() {
+  const key = document.getElementById('set-profile-key').value.trim();
+  if (!key) return alert('Please enter an API key.');
+  const p = cur();
+  if (p) p.apiKey = key;
+  save();
+  document.getElementById('settings-modal').classList.remove('open');
+}
+
+function cur() { return S.profiles[S.currentProfile] || null; }
+function getApiKey() { return cur()?.apiKey || ''; }
+
+// ── TABS ──────────────────────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + tab).classList.add('active');
+  if (tab === 'profile') renderTasteProfile();
+}
+
+// ── RATING ────────────────────────────────────────────────────────
+function getRating() { return parseFloat(document.getElementById('r-rating').value); }
+function resetRating() {
+  document.getElementById('r-rating').value = 3;
+  document.getElementById('r-rating-num').textContent = '3.0';
+}
+
+// ── CLAUDE API ────────────────────────────────────────────────────
+async function claude(messages, system = '', maxTokens = 1024) {
+  const body = { model: 'claude-sonnet-4-6', max_tokens: maxTokens, messages };
+  if (system) body.system = system;
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'x-api-key': getApiKey(),
+      'anthropic-version': '2023-06-01',
+      'content-type': 'application/json',
+      'anthropic-dangerous-direct-browser-calls': 'true'
+    },
+    body: JSON.stringify(body)
+  });
+  if (!r.ok) {
+    const err = await r.json().catch(() => ({}));
+    throw new Error(err.error?.message || `API error ${r.status}`);
+  }
+  return (await r.json()).content[0].text;
+}
+
+// ── RATE A BEER ───────────────────────────────────────────────────
+async function submitRating() {
+  const name = document.getElementById('r-name').value.trim();
+  const brewery = document.getElementById('r-brewery').value.trim();
+  const style = document.getElementById('r-style').value.trim();
+  const notes = document.getElementById('r-notes').value.trim();
+  const rating = getRating();
+  if (!name) return alert('Please enter the beer name.');
+
+  const btn = document.getElementById('r-btn');
+  btn.disabled = true; btn.textContent = 'Looking up…';
+  const rd = document.getElementById('r-result');
+  rd.innerHTML = loading('Fetching beer info…');
+
+  try {
+    const desc = [name, brewery && `by ${brewery}`, style && `(${style})`].filter(Boolean).join(' ');
+    const ctx = await claude([{ role:'user', content:
+      `Tell me about this beer in 2-3 conversational sentences: ${desc}. Cover what it tastes like, how bitter/hoppy/sweet/roasty it is, who tends to like it. Plain English, no jargon. If it's obscure, describe the style instead.`
+    }], 'You are a friendly beer expert who speaks in plain, warm, conversational English. No jargon.');
+
+    const profile = cur();
+    const beer = { id: uid(), name, brewery, style, rating, notes, context: ctx, date: new Date().toISOString() };
+    profile.beers.unshift(beer);
+    save();
+
+    rd.innerHTML = `<div class="result-box ok">
+      <h3 style="color:var(--mah);margin-bottom:7px">About This Beer</h3>
+      <p style="font-size:13px;line-height:1.65">${esc(ctx)}</p>
+      <p style="margin-top:10px;font-size:12px;color:var(--green);font-weight:bold">✓ Saved to your taste profile</p>
+    </div>`;
+
+    // reset
+    document.getElementById('r-name').value = '';
+    document.getElementById('r-brewery').value = '';
+    document.getElementById('r-style').value = '';
+    document.getElementById('r-notes').value = '';
+    resetRating();
+    renderRateHistory();
+  } catch(e) {
+    rd.innerHTML = `<div class="result-box"><p style="color:#c00;font-size:13px">Error: ${esc(e.message)}</p></div>`;
+  }
+  btn.disabled = false; btn.textContent = 'Look Up & Save Rating';
+}
+
+function renderRateHistory() {
+  const p = cur();
+  const el = document.getElementById('r-history');
+  if (!p || !p.beers.length) {
+    el.innerHTML = `<div class="empty"><div class="icon">🍺</div><p>No beers rated yet. Rate your first one above!</p></div>`;
+    return;
+  }
+  el.innerHTML = p.beers.slice(0,25).map(b => beerRow(b, false)).join('');
+}
+
+// ── FIND A BEER ───────────────────────────────────────────────────
+function handleImg(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    S.image = ev.target.result;
+    const prev = document.getElementById('u-preview');
+    prev.src = S.image;
+    prev.style.display = 'block';
+    document.getElementById('u-hint').style.display = 'none';
+    document.getElementById('u-area').classList.add('has-img');
+    document.getElementById('u-change').style.display = 'block';
+    document.getElementById('f-btn').disabled = false;
+  };
+  reader.readAsDataURL(file);
+}
+
+// Wire up change button properly
+document.getElementById('u-change').addEventListener('click', e => {
+  e.stopPropagation();
+  document.getElementById('u-input').click();
+});
+
+async function findBeer() {
+  if (!S.image) return;
+  const mood = document.getElementById('f-mood').value.trim();
+  const profile = cur();
+  const btn = document.getElementById('f-btn');
+  btn.disabled = true; btn.textContent = 'Scouting…';
+  const rd = document.getElementById('f-result');
+  rd.innerHTML = loading('Reading the image and finding your best match…');
+
+  try {
+    const tasteCtx = buildTasteCtx(profile);
+    const b64match = S.image.match(/^data:([^;]+);base64,(.+)$/);
+    const mediaType = b64match[1];
+    const b64 = b64match[2];
+
+    const content = [
+      { type:'image', source:{ type:'base64', media_type: mediaType, data: b64 } },
+      { type:'text', text:`You are looking at a photo of beers available — a menu, tap list, chalkboard, or grocery shelf.
+
+USER TASTE PROFILE:
+${tasteCtx}
+${mood ? `\nUSER'S MOOD/NOTE: "${mood}"` : ''}
+
+Instructions:
+1. Identify every beer you can read in the image
+2. Pick the single best one for this person based on their taste profile
+3. Rank the rest from best to worst fit
+
+Respond ONLY with valid JSON in this exact shape:
+{
+  "beers_found": ["Beer Name 1", "Beer Name 2"],
+  "recommendation": {
+    "name": "Beer Name",
+    "brewery": "Brewery name or empty string",
+    "reasoning": "2-3 sentences explaining why this is perfect for them, in plain English — mention what it tastes like and connect it to what they like"
+  },
+  "other_options": [
+    { "name": "Beer Name", "fit": "high", "note": "One sentence" },
+    { "name": "Beer Name", "fit": "medium", "note": "One sentence" }
+  ]
+}
+fit must be exactly: high, medium, or low.` }
+    ];
+
+    const raw = await claude([{ role:'user', content }],
+      'You are Beer Scout, a friendly beer expert who speaks in plain, warm English. No jargon.', 1500);
+
+    let data;
+    try {
+      const m = raw.match(/\{[\s\S]*\}/);
+      data = JSON.parse(m[0]);
+    } catch(_) {
+      rd.innerHTML = `<div class="result-box"><p style="line-height:1.6;font-size:13px">${raw.replace(/\n/g,'<br>')}</p></div>`;
+      btn.disabled = false; btn.textContent = 'Scout for Me'; return;
+    }
+
+    let h = '';
+    if (data.recommendation) {
+      h += `<div class="rec-card">
+        <span class="rec-badge">Best Pick for ${esc(profile.name)}</span>
+        <div class="rec-name">${esc(data.recommendation.name)}</div>
+        ${data.recommendation.brewery ? `<div class="rec-brewery">${esc(data.recommendation.brewery)}</div>` : ''}
+        <div class="rec-why">${esc(data.recommendation.reasoning)}</div>
+      </div>`;
+    }
+    if (data.other_options && data.other_options.length) {
+      h += `<div class="card"><div class="others"><h4>Other Options on the List</h4>
+        ${data.other_options.map(o => `<div class="other-item">
+          <span class="fit ${o.fit}">${o.fit==='high'?'▲ Good match':o.fit==='medium'?'► Fair match':'▼ Skip'}</span>
+          <div>
+            <strong style="font-size:13px">${esc(o.name)}</strong>
+            ${o.note?`<br><span style="font-size:12px;color:var(--muted)">${esc(o.note)}</span>`:''}
+          </div>
+        </div>`).join('')}
+      </div></div>`;
+    }
+    if (!h) h = `<div class="result-box"><p style="line-height:1.6;font-size:13px">${raw.replace(/\n/g,'<br>')}</p></div>`;
+    rd.innerHTML = h;
+
+  } catch(e) {
+    rd.innerHTML = `<div class="result-box"><p style="color:#c00;font-size:13px">Error: ${esc(e.message)}</p></div>`;
+  }
+  btn.disabled = false; btn.textContent = 'Scout for Me';
+}
+
+function buildTasteCtx(p) {
+  if (!p || !p.beers.length) return `${p?.name||'This user'} hasn't rated any beers yet — treat them as a newcomer open to anything approachable.`;
+  const liked = p.beers.filter(b => b.rating >= 4);
+  const disliked = p.beers.filter(b => b.rating <= 2);
+  const neutral = p.beers.filter(b => b.rating === 3);
+  const beerLine = b => `${b.name}${b.style?` (${b.style})`:''}${b.rating?` [${b.rating}/5]`:''}`;
+  let ctx = `${p.name} has rated ${p.beers.length} beer(s).\n`;
+  if (liked.length) ctx += `Liked (4-5★): ${liked.map(beerLine).join(', ')}\n`;
+  if (disliked.length) ctx += `Disliked (1-2★): ${disliked.map(beerLine).join(', ')}\n`;
+  if (neutral.length) ctx += `Neutral (3★): ${neutral.map(beerLine).join(', ')}\n`;
+  ctx += `Already tried (don't recommend these as new): ${p.beers.map(b=>b.name).join(', ')}`;
+  return ctx;
+}
+
+// ── TASTE PROFILE ─────────────────────────────────────────────────
+async function renderTasteProfile() {
+  const p = cur();
+  if (!p) return;
+
+  // Stats
+  const n = p.beers.length;
+  const avg = n ? (p.beers.reduce((s,b)=>s+b.rating,0)/n).toFixed(1) : '—';
+  const styles = {};
+  p.beers.forEach(b => { if(b.style) styles[b.style.toLowerCase()] = (styles[b.style.toLowerCase()]||0) + b.rating; });
+  const topStyle = Object.keys(styles).length
+    ? Object.entries(styles).sort((a,b)=>b[1]-a[1])[0][0]
+    : '—';
+
+  document.getElementById('prof-stats').innerHTML = `
+    <div class="stats">
+      <div class="stat"><div class="stat-n">${n}</div><div class="stat-l">Beers Rated</div></div>
+      <div class="stat"><div class="stat-n">${avg}</div><div class="stat-l">Avg Rating</div></div>
+      <div class="stat"><div class="stat-n" style="font-size:${topStyle.length>7?'14px':topStyle.length>5?'18px':'28px'};padding-top:${topStyle.length>5?'4px':'0'}">${esc(topStyle)}</div><div class="stat-l">Top Style</div></div>
+    </div>`;
+
+  const summaryEl = document.getElementById('prof-summary');
+  if (n < 3) {
+    summaryEl.innerHTML = `<div class="taste"><h3>Taste Profile</h3><p>Rate at least 3 beers to get your personalized taste summary.</p></div>`;
+  } else {
+    summaryEl.innerHTML = `<div class="taste"><h3>${esc(p.name)}'s Taste Profile</h3><div class="spin" style="margin:0 auto"></div></div>`;
+    try {
+      const summary = await claude([{ role:'user', content:
+        `Write a 2-3 sentence plain-English taste summary for ${p.name} based on their beer ratings. Sound like a knowledgeable friend — warm, specific, no jargon. Identify patterns in what they like and dislike.
+
+Ratings:
+${p.beers.map(b=>`${b.name}${b.style?` (${b.style})`:''}: ${b.rating}/5${b.notes?` — "${b.notes}"`:''}${b.context?` | Context: ${b.context.substring(0,80)}...`:''}`).join('\n')}`
+      }], 'You are a warm, casual beer expert summarizing someone\'s taste in plain English.');
+      summaryEl.innerHTML = `<div class="taste"><h3>${esc(p.name)}'s Taste Profile</h3><p>${esc(summary)}</p></div>`;
+    } catch(e) {
+      summaryEl.innerHTML = `<div class="taste"><h3>Taste Profile</h3><p style="opacity:.7">Couldn't load summary: ${esc(e.message)}</p></div>`;
+    }
+  }
+
+  // History
+  const el = document.getElementById('prof-history');
+  if (!n) {
+    el.innerHTML = `<div class="empty"><div class="icon">🍺</div><p>No beers rated yet.</p></div>`;
+    return;
+  }
+  el.innerHTML = p.beers.map(b => beerRow(b, true)).join('');
+}
+
+// ── BEER ROW ──────────────────────────────────────────────────────
+function beerRow(b, showDate) {
+  return `<div class="b-item">
+    <div class="b-stars">★ ${parseFloat(b.rating).toFixed(1)}</div>
+    <div class="b-info">
+      <div class="b-name">${esc(b.name)}</div>
+      <div class="b-meta">${[b.brewery, b.style, showDate && b.date ? new Date(b.date).toLocaleDateString() : ''].filter(Boolean).join(' · ')}</div>
+      ${b.notes ? `<div class="b-note">"${esc(b.notes)}"</div>` : ''}
+      ${b.context ? `<div class="b-ctx">${esc(b.context)}</div>` : ''}
+    </div>
+    <button class="del-b" onclick="delBeer('${b.id}')" title="Remove">✕</button>
+  </div>`;
+}
+
+function delBeer(id) {
+  const p = cur();
+  if (!p) return;
+  p.beers = p.beers.filter(b => b.id !== id);
+  save();
+  renderRateHistory();
+  if (document.getElementById('sec-profile').classList.contains('active')) renderTasteProfile();
+}
+
+// ── UTILITIES ─────────────────────────────────────────────────────
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function esc(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function loading(msg) {
+  return `<div class="result-box loading"><div class="spin"></div><p class="load-msg">${esc(msg)}</p></div>`;
+}
+
+// ── GO ────────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
